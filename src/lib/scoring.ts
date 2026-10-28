@@ -62,3 +62,34 @@ export function tierForScore(score: number, thresholds: ScoringThresholds = DEFA
   }
   return 'Cold';
 }
+
+/**
+ * NINJA (No Income, No Job, No Assets) vs MACHO (Married, Adults with Careers,
+ * Homeowners, Obligations). Each MACHO question counts as a trait when the chosen
+ * option scores at least MACHO_TRAIT_MIN_POINTS.
+ */
+export const MACHO_QUESTION_KEYS = [
+  'macho_marital',
+  'macho_employment',
+  'macho_dependents',
+  'macho_home',
+  'macho_assets',
+] as const;
+export const MACHO_TRAIT_MIN_POINTS = 8;
+export const MACHO_MIN_TRAITS = 3;
+
+export type Segment = 'MACHO' | 'NINJA';
+
+/** `chosenPoints` maps MACHO question key -> points of the chosen option (omit unanswered). Returns null if none answered. */
+export function computeSegment(chosenPoints: Map<string, number>): Segment | null {
+  if (chosenPoints.size === 0) {
+    return null;
+  }
+  let traits = 0;
+  chosenPoints.forEach((points) => {
+    if (points >= MACHO_TRAIT_MIN_POINTS) {
+      traits += 1;
+    }
+  });
+  return traits >= MACHO_MIN_TRAITS ? 'MACHO' : 'NINJA';
+}

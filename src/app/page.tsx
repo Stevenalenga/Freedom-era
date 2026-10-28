@@ -44,7 +44,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/signup" className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold uppercase tracking-[0.12em] text-white transition hover:bg-red-500">
+              <Link href="/qualify" className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold uppercase tracking-[0.12em] text-white transition hover:bg-red-500">
                 Protect my family now
               </Link>
               <Link href="/coverage" className="rounded-full border border-white/40 px-6 py-3 text-sm font-bold uppercase tracking-[0.12em] text-white transition hover:border-white">

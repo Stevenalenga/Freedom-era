@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeScore, tierForScore, type ScoringQuestion } from './scoring';
+import { computeScore, computeSegment, tierForScore, type ScoringQuestion } from './scoring';
 
 const questions: ScoringQuestion[] = [
   {
@@ -66,5 +66,21 @@ describe('tierForScore', () => {
 
   it('respects custom thresholds', () => {
     expect(tierForScore(50, { hot: 50, warm: 20 })).toBe('Hot');
+  });
+});
+
+describe('computeSegment', () => {
+  it('returns null when no MACHO questions were answered', () => {
+    expect(computeSegment(new Map())).toBeNull();
+  });
+
+  it('returns MACHO at 3 or more traits', () => {
+    const chosen = new Map([['macho_marital', 10], ['macho_employment', 10], ['macho_home', 8], ['macho_assets', 1]]);
+    expect(computeSegment(chosen)).toBe('MACHO');
+  });
+
+  it('returns NINJA below 3 traits', () => {
+    const chosen = new Map([['macho_marital', 10], ['macho_employment', 1], ['macho_home', 2]]);
+    expect(computeSegment(chosen)).toBe('NINJA');
   });
 });

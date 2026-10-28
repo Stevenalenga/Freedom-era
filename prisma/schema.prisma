@@ -88,6 +88,7 @@ model Lead {
   score           Int?          @map("score")
   scoreTier       ScoreTier?    @map("score_tier")
   scoredAt        DateTime?     @map("scored_at") @db.Timestamp(0)
+  segment         String?       @map("segment") @db.VarChar(10)
   nextFollowUpAt  DateTime?     @map("next_follow_up_at") @db.Timestamp(0)
   lastContactedAt DateTime?     @map("last_contacted_at") @db.Timestamp(0)
   meetingStatus   MeetingStatus @default(None) @map("meeting_status")

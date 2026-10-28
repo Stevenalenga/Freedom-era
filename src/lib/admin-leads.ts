@@ -13,6 +13,7 @@ export type AdminLead = {
   status: string;
   score: number | null;
   tier: 'Hot' | 'Warm' | 'Cold' | null;
+  segment: string | null;
   meetingStatus: string;
   meetingAt: string | null;
   nextFollowUpAt: string | null;
@@ -27,6 +28,7 @@ export type LeadFilters = {
   tier?: string;
   status?: string;
   meetingStatus?: string;
+  segment?: string;
 };
 
 type LeadRow = RowDataPacket & {
@@ -41,6 +43,7 @@ type LeadRow = RowDataPacket & {
   status: string;
   score: number | null;
   score_tier: 'Hot' | 'Warm' | 'Cold' | null;
+  segment: string | null;
   meeting_status: string;
   meeting_at: Date | null;
   next_follow_up_at: Date | null;
@@ -74,10 +77,14 @@ export async function getPrioritisedLeads(filters: LeadFilters = {}, limit = 100
     where.push('l.meeting_status = ?');
     params.push(filters.meetingStatus);
   }
+  if (filters.segment === 'MACHO' || filters.segment === 'NINJA') {
+    where.push('l.segment = ?');
+    params.push(filters.segment);
+  }
 
   const rows = await queryRows<LeadRow>(
     `SELECT l.id, l.full_name, l.email, l.phone, l.product, l.state, l.source, a.full_name AS owner,
-            l.status, l.score, l.score_tier, l.meeting_status, l.meeting_at,
+            l.status, l.score, l.score_tier, l.segment, l.meeting_status, l.meeting_at,
             l.next_follow_up_at, l.last_contacted_at, l.created_at
        FROM leads l
        JOIN agents a ON a.id = l.assigned_agent_id
@@ -120,6 +127,7 @@ export async function getPrioritisedLeads(filters: LeadFilters = {}, limit = 100
     status: row.status,
     score: row.score,
     tier: row.score_tier,
+    segment: row.segment,
     meetingStatus: row.meeting_status,
     meetingAt: iso(row.meeting_at),
     nextFollowUpAt: iso(row.next_follow_up_at),

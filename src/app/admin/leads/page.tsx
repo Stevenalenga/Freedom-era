@@ -28,21 +28,21 @@ const fmt = (value: string | null) => (value ? new Date(value).toLocaleString() 
 export default async function AdminLeadsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tier?: string; status?: string; meeting?: string }>;
+  searchParams: Promise<{ tier?: string; status?: string; meeting?: string; segment?: string }>;
 }) {
   const params = await searchParams;
   let leads: AdminLead[] = [];
   let loadError = false;
 
   try {
-    leads = await getPrioritisedLeads({ tier: params.tier, status: params.status, meetingStatus: params.meeting });
+    leads = await getPrioritisedLeads({ tier: params.tier, status: params.status, meetingStatus: params.meeting, segment: params.segment });
   } catch (error) {
     console.error('Admin leads load failed', error);
     loadError = true;
   }
 
   const calendlyUrl = process.env.NEXT_PUBLIC_CALENDLY_URL || null;
-  const current = { tier: params.tier, status: params.status, meeting: params.meeting };
+  const current = { tier: params.tier, status: params.status, meeting: params.meeting, segment: params.segment };
   const dueCount = leads.filter((lead) => lead.followUpDue).length;
 
   return (
@@ -65,6 +65,11 @@ export default async function AdminLeadsPage({
               <Link key={tier} href={href(current, 'tier', tier)} className={filterClass(params.tier === tier)}>{tier}</Link>
             ))}
             <span className="mx-2 border-l border-slate-200" />
+            <Link href={href(current, 'segment')} className={filterClass(!params.segment)}>All segments</Link>
+            {['MACHO', 'NINJA'].map((segment) => (
+              <Link key={segment} href={href(current, 'segment', segment)} className={filterClass(params.segment === segment)}>{segment}</Link>
+            ))}
+            <span className="mx-2 border-l border-slate-200" />
             <Link href={href(current, 'status')} className={filterClass(!params.status)}>All statuses</Link>
             {['New', 'Contacted', 'Qualified', 'Closed'].map((status) => (
               <Link key={status} href={href(current, 'status', status)} className={filterClass(params.status === status)}>{status}</Link>
@@ -85,6 +90,7 @@ export default async function AdminLeadsPage({
                   <span className="w-12 text-center text-2xl font-black text-navy">{lead.score ?? '-'}</span>
                   <span className={`rounded-full px-2 py-1 text-xs font-bold ${lead.tier ? tierStyle[lead.tier] : 'bg-slate-100 text-slate-600'}`}>{lead.tier ?? 'Unscored'}</span>
                   <span className="font-semibold text-navy">{lead.name}</span>
+                  {lead.segment && <span className={`rounded-full px-2 py-1 text-xs font-bold ${lead.segment === 'MACHO' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-200 text-slate-700'}`}>{lead.segment}</span>}
                   <span className="text-sm text-slate-600">{lead.product} - {lead.state}</span>
                   <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold">{lead.status}</span>
                   {lead.meetingStatus !== 'None' && <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">Meeting {lead.meetingStatus}</span>}

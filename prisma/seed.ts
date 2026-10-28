@@ -96,6 +96,57 @@ const questions: SeedQuestion[] = [
       ['Fully covered', 2],
     ],
   },
+  {
+    key: 'macho_marital',
+    text: 'What is your marital status?',
+    weight: 1,
+    options: [
+      ['Married or living with a partner', 10],
+      ['Widowed or divorced', 5],
+      ['Single', 3],
+    ],
+  },
+  {
+    key: 'macho_employment',
+    text: 'What is your current employment situation?',
+    weight: 2,
+    options: [
+      ['Full-time career', 10],
+      ['Self-employed or business owner', 10],
+      ['Part-time or seasonal work', 5],
+      ['Retired', 4],
+      ['Not currently working', 1],
+    ],
+  },
+  {
+    key: 'macho_dependents',
+    text: 'Do you have children or other dependents who rely on you?',
+    weight: 2,
+    options: [
+      ['Yes', 10],
+      ['No', 3],
+    ],
+  },
+  {
+    key: 'macho_home',
+    text: 'Do you own your home?',
+    weight: 1,
+    options: [
+      ['Yes, with a mortgage', 10],
+      ['Yes, paid off', 8],
+      ['No, I rent or live with family', 2],
+    ],
+  },
+  {
+    key: 'macho_assets',
+    text: 'Do you have savings, retirement accounts, or other assets to protect?',
+    weight: 1,
+    options: [
+      ['Yes, significant', 10],
+      ['Some', 6],
+      ['Little or none', 1],
+    ],
+  },
 ];
 
 async function seedScoring() {
@@ -126,10 +177,11 @@ async function seedScoring() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (email && password) {
+    const passwordHash = await bcrypt.hash(password, 12);
     await prisma.adminUser.upsert({
       where: { email },
-      update: {},
-      create: { email, name: 'Admin', passwordHash: await bcrypt.hash(password, 12) },
+      update: { passwordHash },
+      create: { email, name: 'Admin', passwordHash },
     });
   } else {
     console.warn('ADMIN_EMAIL / ADMIN_PASSWORD not set; skipping admin user seed.');

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveAssignedAgentId } from '@/lib/agents';
 import { rateLimit } from '@/lib/rate-limit';
-import { computeScore, DEFAULT_THRESHOLDS, tierForScore } from '@/lib/scoring';
+import { computeScore, computeSegment, DEFAULT_THRESHOLDS, MACHO_QUESTION_KEYS, tierForScore } from '@/lib/scoring';
 import { qualifySubmissionSchema } from '@/lib/validation';
 
 export async function POST(request: NextRequest) {
@@ -61,6 +61,15 @@ export async function POST(request: NextRequest) {
       settings ? { hot: settings.hotThreshold, warm: settings.warmThreshold } : DEFAULT_THRESHOLDS,
     );
 
+    const machoPoints = new Map<string, number>();
+    for (const question of questions) {
+      if (!(MACHO_QUESTION_KEYS as readonly string[]).includes(question.key)) continue;
+      const chosenId = selected.get(question.id)?.[0];
+      const option = question.options.find((o) => o.id === chosenId);
+      if (option) machoPoints.set(question.key, option.points);
+    }
+    const segment = computeSegment(machoPoints);
+
     const fullName = `${input.firstName} ${input.lastName}`;
     const assignedAgentId = await resolveAssignedAgentId(input.agentSlug);
 
@@ -88,6 +97,7 @@ export async function POST(request: NextRequest) {
           score,
           scoreTier: tier,
           scoredAt: new Date(),
+          segment,
         },
         select: { id: true },
       });
