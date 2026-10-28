@@ -1,0 +1,33 @@
+import Link from 'next/link';
+
+const navItems = [
+  { label: 'Home', href: '/' },
+  { label: 'Products', href: '/coverage' },
+  { label: 'Find an Agent', href: '/agent/get-started' },
+  { label: 'Leads', href: '/admin/leads' },
+  { label: 'Learning Center', href: '/review' },
+  { label: 'Profile', href: '/profile' },
+  { label: 'Sign In', href: '/signup' },
+];
+
+export function SiteHeader() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+      <div className="container-shell flex h-16 items-center justify-between">
+        <Link href="/" className="text-lg font-black tracking-tight text-navy">
+          FreedomEra
+        </Link>
+        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
+          {navItems.map((item) => (
+            <Link key={item.label} href={item.href} className="text-sm font-semibold text-slate-700 transition hover:text-navy">
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <Link href="/qualify" className="rounded-full bg-red-600 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-red-500">
+          Protect My Family
+        </Link>
+      </div>
+    </header>
+  );
+}

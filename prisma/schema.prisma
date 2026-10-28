@@ -1,0 +1,209 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadStatus {
+  New
+  Contacted
+  Qualified
+  Closed
+}
+
+enum PolicyStatus {
+  Active
+  In_underwriting @map("In underwriting")
+  Pending
+  Closed
+}
+
+enum ScoreTier {
+  Hot
+  Warm
+  Cold
+}
+
+enum MeetingStatus {
+  None
+  Offered
+  Booked
+  Accepted
+  Declined
+  Completed
+}
+
+enum QuestionType {
+  single
+  multi
+}
+
+model Agent {
+  id           Int      @id @default(autoincrement())
+  slug         String   @unique @db.VarChar(120)
+  fullName     String   @map("full_name") @db.VarChar(120)
+  email        String   @unique @db.VarChar(180)
+  phone        String?  @db.VarChar(40)
+  stateLicense String?  @map("state_license") @db.VarChar(80)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+
+  users User[]
+  leads Lead[]
+
+  @@map("agents")
+}
+
+model User {
+  id                     Int       @id @default(autoincrement())
+  fullName               String    @map("full_name") @db.VarChar(120)
+  email                  String    @unique @db.VarChar(180)
+  phone                  String    @db.VarChar(40)
+  preferredContactWindow String?   @map("preferred_contact_window") @db.VarChar(120)
+  assignedAgentId        Int?      @map("assigned_agent_id")
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+
+  assignedAgent Agent?   @relation(fields: [assignedAgentId], references: [id], map: "fk_users_agent")
+  policies      Policy[]
+
+  @@map("users")
+}
+
+model Lead {
+  id              Int        @id @default(autoincrement())
+  fullName        String     @map("full_name") @db.VarChar(120)
+  email           String?    @db.VarChar(180)
+  phone           String     @db.VarChar(40)
+  source          String     @db.VarChar(80)
+  product         String     @db.VarChar(80)
+  state           String     @db.Char(2)
+  status          LeadStatus @default(New)
+  responseMinutes Int?       @map("response_minutes")
+  assignedAgentId Int        @map("assigned_agent_id")
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt       DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  score           Int?          @map("score")
+  scoreTier       ScoreTier?    @map("score_tier")
+  scoredAt        DateTime?     @map("scored_at") @db.Timestamp(0)
+  nextFollowUpAt  DateTime?     @map("next_follow_up_at") @db.Timestamp(0)
+  lastContactedAt DateTime?     @map("last_contacted_at") @db.Timestamp(0)
+  meetingStatus   MeetingStatus @default(None) @map("meeting_status")
+  meetingAt       DateTime?     @map("meeting_at") @db.Timestamp(0)
+  meetingNotes    String?       @map("meeting_notes") @db.VarChar(500)
+
+  assignedAgent Agent        @relation(fields: [assignedAgentId], references: [id], map: "fk_leads_agent")
+  answers       LeadAnswer[]
+  activities    LeadActivity[]
+
+  @@index([assignedAgentId, status], map: "idx_leads_agent_status")
+  @@index([createdAt], map: "idx_leads_created_at")
+  @@index([score], map: "idx_leads_score")
+  @@index([scoreTier, status], map: "idx_leads_tier_status")
+  @@map("leads")
+}
+
+model ScoreQuestion {
+  id        Int          @id @default(autoincrement())
+  key       String       @unique @db.VarChar(60)
+  text      String       @db.VarChar(255)
+  type      QuestionType @default(single)
+  weight    Int          @default(1)
+  required  Boolean      @default(true)
+  sortOrder Int          @default(0) @map("sort_order")
+  active    Boolean      @default(true)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamp(0)
+
+  options ScoreOption[]
+  answers LeadAnswer[]
+
+  @@index([active, sortOrder], map: "idx_score_questions_active_order")
+  @@map("score_questions")
+}
+
+model ScoreOption {
+  id         Int     @id @default(autoincrement())
+  questionId Int     @map("question_id")
+  label      String  @db.VarChar(160)
+  points     Int     @default(0)
+  sortOrder  Int     @default(0) @map("sort_order")
+  active     Boolean @default(true)
+
+  question ScoreQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade, map: "fk_score_options_question")
+  answers  LeadAnswer[]
+
+  @@index([questionId], map: "idx_score_options_question")
+  @@map("score_options")
+}
+
+model LeadAnswer {
+  id            Int      @id @default(autoincrement())
+  leadId        Int      @map("lead_id")
+  questionId    Int      @map("question_id")
+  optionId      Int      @map("option_id")
+  questionText  String   @map("question_text") @db.VarChar(255)
+  optionLabel   String   @map("option_label") @db.VarChar(160)
+  pointsAwarded Int      @map("points_awarded")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+
+  lead     Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade, map: "fk_lead_answers_lead")
+  question ScoreQuestion @relation(fields: [questionId], references: [id], map: "fk_lead_answers_question")
+  option   ScoreOption   @relation(fields: [optionId], references: [id], map: "fk_lead_answers_option")
+
+  @@index([leadId], map: "idx_lead_answers_lead")
+  @@map("lead_answers")
+}
+
+model ScoringSetting {
+  id            Int      @id @default(1)
+  hotThreshold  Int      @default(70) @map("hot_threshold")
+  warmThreshold Int      @default(40) @map("warm_threshold")
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@map("scoring_settings")
+}
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(180)
+  name         String   @db.VarChar(120)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         String   @default("admin") @db.VarChar(40)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+
+  activities LeadActivity[]
+
+  @@map("admin_users")
+}
+
+model LeadActivity {
+  id        Int      @id @default(autoincrement())
+  leadId    Int      @map("lead_id")
+  adminId   Int?     @map("admin_id")
+  type      String   @db.VarChar(60)
+  note      String?  @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+
+  lead  Lead       @relation(fields: [leadId], references: [id], onDelete: Cascade, map: "fk_lead_activities_lead")
+  admin AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull, map: "fk_lead_activities_admin")
+
+  @@index([leadId, createdAt], map: "idx_lead_activities_lead")
+  @@map("lead_activities")
+}
+
+model Policy {
+  id          Int          @id @default(autoincrement())
+  userId      Int          @map("user_id")
+  title       String       @db.VarChar(160)
+  policyCode  String       @map("policy_code") @unique @db.VarChar(60)
+  status      PolicyStatus @default(Pending)
+  renewalDate DateTime?    @map("renewal_date") @db.Date
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamp(0)
+
+  user User @relation(fields: [userId], references: [id], map: "fk_policies_user")
+
+  @@index([userId], map: "idx_policies_user")
+  @@map("policies")
+}
