@@ -4,7 +4,6 @@ const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Products', href: '/coverage' },
   { label: 'Find an Agent', href: '/agent/get-started' },
-  { label: 'Leads', href: '/admin/leads' },
   { label: 'Learning Center', href: '/review' },
   { label: 'Profile', href: '/profile' },
   { label: 'Sign In', href: '/signup' },

@@ -89,12 +89,9 @@ export default async function ProfilePage() {
               </button>
             </form>
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <Link href="/agent/dashboard" className="rounded-xl border border-slate-300 px-3 py-2 text-center text-xs font-bold uppercase tracking-[0.12em] text-slate-700">
+            <div className="mt-6">
+              <Link href="/agent/dashboard" className="block rounded-xl border border-slate-300 px-3 py-2 text-center text-xs font-bold uppercase tracking-[0.12em] text-slate-700">
                 Agent dashboard
-              </Link>
-              <Link href="/leads/dashboard" className="rounded-xl border border-slate-300 px-3 py-2 text-center text-xs font-bold uppercase tracking-[0.12em] text-slate-700">
-                Lead dashboard
               </Link>
             </div>
           </aside>

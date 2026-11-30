@@ -40,9 +40,6 @@ export function SiteFooter() {
                 <Link href="/agent/dashboard" className="hover:text-navy">Agent Dashboard</Link>
               </li>
               <li>
-                <Link href="/leads/dashboard" className="hover:text-navy">Lead Dashboard</Link>
-              </li>
-              <li>
                 <Link href="/profile" className="hover:text-navy">User Profile</Link>
               </li>
             </ul>

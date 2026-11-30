@@ -126,9 +126,6 @@ export default async function HomePage({ searchParams }: HomeProps) {
               <Link href="/agent/dashboard" className="rounded-2xl border border-slate-300 px-5 py-4 text-center text-sm font-bold text-slate-700 transition hover:border-navy hover:text-navy">
                 Agent dashboard
               </Link>
-              <Link href="/leads/dashboard" className="rounded-2xl border border-slate-300 px-5 py-4 text-center text-sm font-bold text-slate-700 transition hover:border-navy hover:text-navy">
-                Lead dashboard
-              </Link>
               <Link href="/profile" className="rounded-2xl border border-slate-300 px-5 py-4 text-center text-sm font-bold text-slate-700 transition hover:border-navy hover:text-navy">
                 User profile
               </Link>
