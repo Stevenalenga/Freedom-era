@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getUserProfileData } from '@/lib/dashboard-data';
+import { isLoggedIn } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +14,10 @@ const fallbackProfile = {
 };
 
 export default async function ProfilePage() {
+  if (!(await isLoggedIn())) {
+    redirect('/admin/login');
+  }
+
   let profile = fallbackProfile;
   let policies: { title: string; policyId: string; status: string; renewalText: string }[] = [];
 

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LeadForm } from '@/components/lead-form';
+import { isLoggedIn } from '@/lib/session';
 
 type HomeProps = {
   searchParams: Promise<{ purl?: string }>;
@@ -26,6 +27,7 @@ const productCards = [
 
 export default async function HomePage({ searchParams }: HomeProps) {
   const params = await searchParams;
+  const loggedIn = await isLoggedIn();
   const personalizedName = params.purl ? decodeURIComponent(params.purl).replace(/-/g, ' ') : 'your local licensed agent';
 
   return (
@@ -126,9 +128,11 @@ export default async function HomePage({ searchParams }: HomeProps) {
               <Link href="/agent/dashboard" className="rounded-2xl border border-slate-300 px-5 py-4 text-center text-sm font-bold text-slate-700 transition hover:border-navy hover:text-navy">
                 Agent dashboard
               </Link>
-              <Link href="/profile" className="rounded-2xl border border-slate-300 px-5 py-4 text-center text-sm font-bold text-slate-700 transition hover:border-navy hover:text-navy">
-                User profile
-              </Link>
+              {loggedIn ? (
+                <Link href="/profile" className="rounded-2xl border border-slate-300 px-5 py-4 text-center text-sm font-bold text-slate-700 transition hover:border-navy hover:text-navy">
+                  User profile
+                </Link>
+              ) : null}
             </div>
           </div>
         </div>

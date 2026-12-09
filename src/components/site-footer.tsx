@@ -1,12 +1,15 @@
 import Link from 'next/link';
+import { Logo } from '@/components/logo';
+import { isLoggedIn } from '@/lib/session';
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const loggedIn = await isLoggedIn();
   return (
     <footer className="mt-16 border-t border-slate-200 bg-white">
       <div className="container-shell py-10">
         <div className="grid gap-8 md:grid-cols-3">
           <div>
-            <p className="text-lg font-black text-navy">FreedomEra</p>
+            <Logo />
             <p className="mt-3 text-sm leading-6 text-slate-600">
               What would you do today if you lost your paycheck? Would your family be okay? Get licensed-agent matching for life, health, and retirement coverage before you need it.
             </p>
@@ -39,9 +42,11 @@ export function SiteFooter() {
               <li>
                 <Link href="/agent/dashboard" className="hover:text-navy">Agent Dashboard</Link>
               </li>
-              <li>
-                <Link href="/profile" className="hover:text-navy">User Profile</Link>
-              </li>
+              {loggedIn ? (
+                <li>
+                  <Link href="/profile" className="hover:text-navy">User Profile</Link>
+                </li>
+              ) : null}
             </ul>
           </div>
         </div>

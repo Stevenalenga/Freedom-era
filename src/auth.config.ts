@@ -1,6 +1,6 @@
 import type { NextAuthConfig } from 'next-auth';
 
-const PROTECTED_PREFIXES = ['/admin', '/leads/dashboard', '/agent/dashboard'];
+const PROTECTED_PREFIXES = ['/admin', '/leads/dashboard', '/agent/dashboard', '/profile'];
 
 // Edge-safe config (no Prisma/bcrypt) shared by middleware and the full auth setup.
 export const authConfig = {
